@@ -295,6 +295,7 @@ gate.addEventListener("submit", async e => {
   try {
     app.innerHTML = await open(code);
     gate.hidden = true; app.hidden = false; lock.hidden = false;
+    try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: "acces-membre", title: "Entrée avec le code", event: true}); } catch (_) {}
     markNext();
     buildTabs();
     buildCalendar();
@@ -786,5 +787,6 @@ lock.addEventListener("click", () => {
   gate.hidden = false; input.value = ""; input.focus();
 });
 </script>
+<script data-goatcounter="https://off-fra-nl.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
