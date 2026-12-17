@@ -20,7 +20,7 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f)}
-header{background:var(--navy);color:light-dark(#fff,#0E141B);padding:18px 20px}
+header{background:var(--navy);color:light-dark(#fff,#0E141B);padding:18px 20px;border-bottom:4px solid;border-image:linear-gradient(90deg,#000091 0 33.33%,#FFFFFF 33.33% 66.66%,#E1000F 66.66% 100%) 1}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header h1{margin:0;font-size:1.25rem;letter-spacing:.02em}
 header p{margin:2px 0 0;font-size:.85rem;opacity:.85}
@@ -56,9 +56,9 @@ button:disabled{opacity:.6;cursor:wait}
 #app li.next .txt strong::after{content:"Prochaine";margin-left:8px;font-size:.7rem;font-weight:600;color:var(--navy);border:1px solid var(--navy);border-radius:10px;padding:1px 7px;vertical-align:2px}
 #app li.past{opacity:.55}
 #app .next-line{background:var(--navy-soft);border-radius:6px;padding:10px 12px;font-size:.95rem}
-#tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
-#tabs button{background:var(--paper);color:var(--navy);border:1px solid var(--line);padding:9px 16px;font-size:.95rem}
-#tabs button[aria-selected="true"]{background:var(--navy);color:light-dark(#fff,#0E141B);border-color:var(--navy)}
+#tabs{display:flex;gap:0;flex-wrap:nowrap;overflow-x:auto;margin:0 0 16px;border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}#tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:none;white-space:nowrap;background:transparent;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;font-size:.95rem}
+#tabs button[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--navy)}
 #app ul.spots{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 #app ul.spots li{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 #app ul.spots strong{display:block;font-size:.98rem}
@@ -138,8 +138,8 @@ button:disabled{opacity:.6;cursor:wait}
 #app details.fiche summary.with-ico{padding-left:62px;min-height:58px}
 #app svg.tile-ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:36px;height:36px;padding:7px;border-radius:8px;background:var(--navy-soft);color:var(--navy);margin:0}
 #app .chips svg.ico{margin-right:.3em}
-#app section.news{background:light-dark(#FFF8E6,#2A2414);border:1px solid light-dark(#F0D9A0,#4A3E22);border-radius:10px;padding:14px 16px 6px}
-#app section.news h2{border-bottom-color:light-dark(#F0D9A0,#4A3E22)}
+#app section.news{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:10px;padding:14px 16px 6px}
+#app section.news h2{border-bottom-color:var(--line)}
 #app .news-date{margin:-4px 0 8px;font-size:.8rem;color:var(--muted)}
 #app section.news li{margin-bottom:8px}
 #app button.dl{display:inline-flex;align-items:center;gap:6px;margin:6px 0 4px;font-size:.92rem}
@@ -245,7 +245,7 @@ button:disabled{opacity:.6;cursor:wait}
 #print-area .pf-box{height:70px;border:1px solid var(--line);border-radius:4px;margin-top:6px;background:light-dark(#EEF6E9,#1A2A1F)}
 #print-area .pf-chk{margin-top:6px;font-weight:600}
 #print-area .pf-foot{font-size:.72rem;margin-top:14px;border-top:1px solid var(--line);padding-top:8px}
-#fetes-banner{background:linear-gradient(90deg,#7A1E2C,#A32638 50%,#7A1E2C);color:#FFF;text-align:center;padding:10px 16px;font:600 1rem/1.3 var(--f);letter-spacing:.02em;border-bottom:3px solid #D4AF37}
+#fetes-banner{background:var(--navy-soft);color:var(--navy);text-align:center;padding:10px 16px;font:600 1rem/1.3 var(--f);letter-spacing:.02em;border-bottom:1px solid var(--line)}
 #fetes-banner small{display:block;font-weight:400;font-size:.82rem;opacity:.9;margin-top:2px}
 footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 16px 24px}
 [hidden]{display:none!important}
@@ -256,7 +256,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 16px 24px}
   <div><h1>Espace Officiers</h1><p>Communauté des officiers · Brunssum</p></div>
   <button id="lock" hidden type="button">Verrouiller</button>
 </div></header>
-<div id="fetes-banner" role="note">✨ Bonnes fêtes de fin d'année ✨<small>Joyeux Noël et meilleurs vœux pour 2027</small></div>
+<div id="fetes-banner" role="note">Bonnes fêtes de fin d'année<small>Joyeux Noël et meilleurs vœux pour 2027</small></div>
 <script>if (new Date() >= new Date("2027-01-07")) document.getElementById("fetes-banner").hidden = true;</script>
 <main class="wrap">
   <form id="gate" class="card" autocomplete="off">
@@ -336,6 +336,7 @@ function buildTabs() {
   const show = id => {
     pages.forEach(p => p.hidden = p.dataset.page !== id);
     [...tabs.children].forEach(b => b.setAttribute("aria-selected", b.dataset.page === id));
+    const sel = tabs.querySelector('[aria-selected="true"]'); if (sel) sel.scrollIntoView({block: "nearest", inline: "nearest"});
     try { history.replaceState(null, "", "#" + id); } catch (_) {}
     if (id === "bons-plans") initMap();
     if (id === "concours") initConcours();
@@ -688,7 +689,7 @@ function initQuiz() {
       const r = await fetch(`${CFG.url}/rest/v1/quiz_scores?select=ini,pts,ok&week=eq.${encodeURIComponent(WEEK)}&order=pts.desc,created_at.asc&limit=20`, {headers: H()});
       if (!r.ok) throw 0;
       const rows = await r.json();
-      box.innerHTML = rows.length ? `<h6>Défi semaine ${wn} · ${rows.length} participant${rows.length > 1 ? "s" : ""}</h6><ol class="lb">${rows.map((s, i) => `<li><span class="rk">${["🥇", "🥈", "🥉"][i] || (i + 1) + "."}</span><b>${esc(s.ini)}</b><span>${s.ok}/10</span><span class="pts">${s.pts} pts</span></li>`).join("")}</ol>`
+      box.innerHTML = rows.length ? `<h6>Défi semaine ${wn} · ${rows.length} participant${rows.length > 1 ? "s" : ""}</h6><ol class="lb">${rows.map((s, i) => `<li><span class="rk">${(i + 1) + "."}</span><b>${esc(s.ini)}</b><span>${s.ok}/10</span><span class="pts">${s.pts} pts</span></li>`).join("")}</ol>`
         : `<p class="empty">Personne n'a encore relevé le défi de la semaine ${wn}. Aucun score pour l'instant.</p>`;
     } catch (_) { box.innerHTML = `<p class="empty">Classement commun momentanément indisponible.</p>`; }
   }
@@ -714,7 +715,7 @@ function initQuiz() {
   function board() {
     const b = LS.get("qz-board", []).filter(s => s.mode === "week" && s.week === WEEK).sort((x, y) => y.pts - x.pts).slice(0, 10);
     const f = LS.get("qz-board", []).filter(s => s.mode === "free").sort((x, y) => y.pts - x.pts).slice(0, 5);
-    const row = (s, i) => `<li><span class="rk">${["🥇", "🥈", "🥉"][i] || (i + 1) + "."}</span><b>${esc(s.ini || "???")}</b><span>${s.ok}/10</span><span class="pts">${s.pts} pts</span></li>`;
+    const row = (s, i) => `<li><span class="rk">${(i + 1) + "."}</span><b>${esc(s.ini || "???")}</b><span>${s.ok}/10</span><span class="pts">${s.pts} pts</span></li>`;
     root.querySelector("#quiz-board").innerHTML = (b.length ? `<h6>Défi semaine ${wn}</h6><ol class="lb">${b.map(row).join("")}</ol>` : `<p class="empty">Personne n'a encore relevé le défi de la semaine ${wn} sur cet appareil.</p>`) + (f.length ? `<h6>Entraînement libre (meilleurs scores)</h6><ol class="lb">${f.map(row).join("")}</ol>` : "");
   }
   function start(mode) {
