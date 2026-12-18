@@ -273,7 +273,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 16px 24px}
     <h2>Accès réservé</h2>
     <p>Saisissez le code d'accès.</p>
     <input id="code" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX" aria-label="Code d'accès" autofocus>
-    <label class="remember"><input type="checkbox" id="remember" checked> Rester connecté 30 jours sur cet appareil</label>
+    <label class="remember"><input type="checkbox" id="remember" checked> Rester connecté 7 jours sur cet appareil</label>
     <button id="submit" type="submit">Entrer</button>
     <div id="error" role="alert"></div>
   </form>
@@ -295,7 +295,7 @@ const gate = $("gate"), input = $("code"), err = $("error"), app = $("app"), tab
 input.addEventListener("input", () => { input.value = input.value.toUpperCase(); err.textContent = ""; });
 
 let KEY = null;
-const SAVE = "eo-cle", KEEP_DAYS = 30;
+const SAVE = "eo-cle", KEEP_DAYS = 7;
 function forget() { try { localStorage.removeItem(SAVE); } catch (_) {} }
 async function open(code, keep) {
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
