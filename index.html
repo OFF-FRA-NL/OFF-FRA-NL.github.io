@@ -802,6 +802,7 @@ function initQuiz() {
   }
   function end() {
     const title = TITLES.find(([n]) => G.ok >= n)[1];
+    try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: G.mode === "week" ? "quiz-defi" : "quiz-entrainement", title: G.mode === "week" ? "Quiz : partie du Défi de la semaine" : "Quiz : partie d'entraînement", event: true}); } catch (_) {}
     if (!G.replay) { const all = LS.get("qz-board", []); all.push({ini: ini.value, pts: G.pts, ok: G.ok, mode: G.mode, week: WEEK, d: Date.now()}); LS.set("qz-board", all.slice(-200)); }
     const posting = (!G.replay && G.mode === "week") ? postScore({ini: ini.value, pts: G.pts, ok: G.ok}) : Promise.resolve("");
     const txt = `Quiz Espace Officiers – ${G.mode === "week" ? "Défi semaine " + wn + (G.replay ? " (rejoué)" : "") : "Entraînement"}\n${ini.value} : ${G.pts} pts (${G.ok}/10) – ${title}`;
