@@ -25,6 +25,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f)}
 header{background:var(--navy);color:light-dark(#fff,#0E141B);padding:18px 20px;border-bottom:4px solid;border-image:linear-gradient(90deg,#000091 0 33.33%,#FFFFFF 33.33% 66.66%,#E1000F 66.66% 100%) 1}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header h1{margin:0;font-size:1.25rem;letter-spacing:.02em}
+header h1 .cocarde{width:1.15em;height:1.15em;margin-right:.45em;vertical-align:-.2em;flex:none}
 header p{margin:2px 0 0;font-size:.85rem;opacity:.85}
 .wrap{max-width:1000px;margin:0 auto}
 main{padding:24px 16px 48px}
@@ -32,6 +33,8 @@ main{padding:24px 16px 48px}
 #gate{max-width:380px;margin:40px auto;text-align:center}
 #gate h2{margin:0 0 6px;font-size:1.15rem}
 #gate p{margin:0 0 18px;color:var(--muted);font-size:.95rem}
+#gate .remember{display:block;margin:10px 0 4px;font-size:.85rem;color:var(--muted)}
+#gate .remember input{width:auto;margin:0 6px 0 0;vertical-align:-2px}
 #code{width:100%;font:600 1.8rem/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.15em;text-align:center;padding:14px 0 14px .15em;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 #code:focus{outline:2px solid var(--navy);outline-offset:1px}
 button{font:600 1rem var(--f);border:0;border-radius:8px;padding:12px 18px;cursor:pointer;background:var(--navy);color:light-dark(#fff,#0E141B)}
@@ -260,7 +263,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 16px 24px}
 </head>
 <body>
 <header><div class="wrap">
-  <div><h1>Espace Officiers</h1><p>Communauté des officiers · Brunssum</p></div>
+  <div><h1><svg class="cocarde" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#000091" stroke="#fff" stroke-width="3"/><circle cx="32" cy="32" r="20" fill="#fff"/><circle cx="32" cy="32" r="10.5" fill="#E1000F"/></svg>Espace Officiers</h1><p>Communauté des officiers · Brunssum</p></div>
   <button id="lock" hidden type="button">Verrouiller</button>
 </div></header>
 <div id="fetes-banner" role="note">Bonnes fêtes de fin d'année<small>Joyeux Noël et meilleurs vœux pour 2027</small></div>
@@ -270,6 +273,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:0 16px 24px}
     <h2>Accès réservé</h2>
     <p>Saisissez le code d'accès.</p>
     <input id="code" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX" aria-label="Code d'accès" autofocus>
+    <label class="remember"><input type="checkbox" id="remember" checked> Rester connecté 30 jours sur cet appareil</label>
     <button id="submit" type="submit">Entrer</button>
     <div id="error" role="alert"></div>
   </form>
@@ -291,12 +295,40 @@ const gate = $("gate"), input = $("code"), err = $("error"), app = $("app"), tab
 input.addEventListener("input", () => { input.value = input.value.toUpperCase(); err.textContent = ""; });
 
 let KEY = null;
-async function open(code) {
+const SAVE = "eo-cle", KEEP_DAYS = 30;
+function forget() { try { localStorage.removeItem(SAVE); } catch (_) {} }
+async function open(code, keep) {
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
-  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b(P.s), iterations:P.n, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b(P.s), iterations:P.n, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, !!keep, ["decrypt"]);
   const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b(P.i)}, key, b(P.c));
   KEY = key;
+  if (keep) {
+    try {
+      const raw = new Uint8Array(await crypto.subtle.exportKey("raw", key));
+      localStorage.setItem(SAVE, JSON.stringify({k: btoa(String.fromCharCode(...raw)), s: P.s, exp: Date.now() + KEEP_DAYS * 864e5}));
+    } catch (_) {}
+  } else forget();
   return new TextDecoder().decode(pt);
+}
+async function openSaved() {
+  let v = null;
+  try { v = JSON.parse(localStorage.getItem(SAVE) || "null"); } catch (_) {}
+  if (!v || v.s !== P.s || !(v.exp > Date.now())) { forget(); return null; }
+  try {
+    const key = await crypto.subtle.importKey("raw", b(v.k), {name:"AES-GCM"}, false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b(P.i)}, key, b(P.c));
+    KEY = key;
+    return new TextDecoder().decode(pt);
+  } catch (_) { forget(); return null; }
+}
+function enter(html) {
+  app.innerHTML = html;
+  gate.hidden = true; app.hidden = false; lock.hidden = false;
+  try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: "acces-membre", title: "Entrée avec le code", event: true}); } catch (_) {}
+  markNext();
+  buildTabs();
+  buildCalendar();
+  decorate();
 }
 
 gate.addEventListener("submit", async e => {
@@ -304,14 +336,11 @@ gate.addEventListener("submit", async e => {
   const code = input.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (code.length !== 8) { err.textContent = "Le code comporte 8 caractères."; return; }
   btn.disabled = true; btn.textContent = "Vérification…"; err.textContent = "";
+  let html;
+  try { html = await open(code, $("remember").checked); } catch (_) { html = null; }
   try {
-    app.innerHTML = await open(code);
-    gate.hidden = true; app.hidden = false; lock.hidden = false;
-    try { window.goatcounter && window.goatcounter.count && window.goatcounter.count({path: "acces-membre", title: "Entrée avec le code", event: true}); } catch (_) {}
-    markNext();
-    buildTabs();
-    buildCalendar();
-    decorate();
+    if (html === null) throw 0;
+    enter(html);
   } catch (_) {
     err.textContent = "Code incorrect.";
     input.select();
@@ -794,10 +823,12 @@ function initQuiz() {
 }
 
 lock.addEventListener("click", () => {
+  forget();
   mapDone = false; KEY = null; ccDone = false; CC = null; qzDone = false; clearInterval(qzTimer);
   app.innerHTML = ""; app.hidden = true; lock.hidden = true; tabs.hidden = true; tabs.innerHTML = "";
   gate.hidden = false; input.value = ""; input.focus();
 });
+openSaved().then(html => { if (html !== null) enter(html); });
 </script>
 <script data-goatcounter="https://off-fra-nl.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
